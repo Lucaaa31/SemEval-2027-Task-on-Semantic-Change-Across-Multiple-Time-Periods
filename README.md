@@ -1,0 +1,1 @@
+# SemEval-2027-Task-on-Semantic-Change-Across-Multiple-Time-Periods
