@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+CLAUDE.md
+LOGBOOK.md
+
+# Fine-tuning dataset: third-party texts, kept in a private Hugging Face repository
+subtask_1/data/
+
+# Sample of third-party sentences, kept locally
+subtask_1/dataset/sample_check.md
+
+.DS_Store
