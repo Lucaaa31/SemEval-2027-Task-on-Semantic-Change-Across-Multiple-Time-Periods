@@ -31,10 +31,32 @@ def marked_year_prompt(usage):
     )
 
 
+def compare_prompt(usage):
+    return (
+        f"Sentence: {usage.marked_sentence}\n"
+        f"Definition: {usage.definition}\n\n"
+        f'In one short English sentence, compare what "{usage.word}", marked with <target>, '
+        "refers to in this sentence with every condition in the definition. "
+        "Do not answer yes or no."
+    )
+
+
+def answer_prompt(usage, note):
+    return (
+        f'Does the meaning of "{usage.word}", marked with <target> in the sentence, '
+        "match the definition?\n\n"
+        f"Sentence: {usage.marked_sentence}\n"
+        f"Definition: {usage.definition}\n\n"
+        f"Note: {note}\n\n"
+        "Answer YES or NO."
+    )
+
+
 PROMPTS = {
     "official": official_prompt,
     "marked": marked_prompt,
     "marked_year": marked_year_prompt,
+    "compare": compare_prompt,
 }
 
 
@@ -95,3 +117,28 @@ def yes_probabilities(tokenizer, model, questions, batch_size):
         print(f"\r  {start + len(batch)}/{len(texts)} usages", end="", flush=True)
     print()
     return probabilities
+
+
+@torch.inference_mode()
+def write_notes(tokenizer, model, questions, batch_size):
+    texts = [
+        tokenizer.apply_chat_template(
+            [{"role": "user", "content": question}],
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=False,
+        )
+        for question in questions
+    ]
+    notes = []
+    token_count = 0
+    for start in range(0, len(texts), batch_size):
+        batch = texts[start : start + batch_size]
+        inputs = tokenizer(
+            batch, padding=True, add_special_tokens=False, return_tensors="pt"
+        ).to(model.device)
+        outputs = model.generate(**inputs, max_new_tokens=80, do_sample=False)
+        new_tokens = outputs[:, inputs["input_ids"].shape[1] :]
+        token_count += (new_tokens != tokenizer.pad_token_id).sum().item()
+        notes += tokenizer.batch_decode(new_tokens, skip_special_tokens=True)
+    return notes, token_count
