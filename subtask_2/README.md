@@ -81,12 +81,26 @@ uv run --env-file .env python src/main.py --input <folder>
 
 `<folder>` contains `SV/`, `EN/`, ... Without `--input` it uses `competition/`. The submission is `runs/<folder name>/doubt/submission.zip`.
 
-- If it stops, run the same command again: it skips what is done, and step 2 continues after the last finished language. To start over, or if the data changes, delete `runs/<folder name>/`.
-- Each step also runs alone: see `--help`. `src/2_run.py --limit 50` is a quick check.
+- If it stops, run the same command again: it skips what is done, and step 2 continues after the last finished language. Delete `runs/<folder name>/` to start over, and always after changing the data, a prompt or the model.
+- Each step also runs alone: see `--help`.
 - Without GLM-5.3 in step 4, submit the average with a higher threshold:
 
 ```bash
 uv run python src/3_average.py --input <folder> --runs <name>/english <name>/compare <name>/compare_strict --threshold 0.99 --name <name>/average_099
+```
+
+### Single experiments
+
+One model with one prompt, as in the table below:
+
+```bash
+uv run python src/2_run.py --model google/gemma-4-12B-it --prompt marked --batch-size 8
+```
+
+The results are in `runs/<model>_<prompt>/`. `--english` uses the English definitions and adds `_en` to the name. `--limit 50` is a quick check and adds `_quick`. To try another threshold on a finished run:
+
+```bash
+uv run python src/rescore.py gemma-4-12B-it_marked 0.9
 ```
 
 ### Results on the development data (Swedish, 10 words)
@@ -109,5 +123,7 @@ Held-out: the threshold is tuned on nine words and applied to the tenth.
 | Gemma-4-12B-it | `meanings` | 0.547 | 0.602 | 262 |
 | Gemma-4-12B-it | `compare` | 0.626 | 0.681 | 2058 |
 | Gemma-4-12B-it | `compare_strict` | 0.635 | 0.688 | 1781 |
+| Gemma-4-12B-it | `compare --english` | 0.611 | 0.684 | 1893 |
+| Gemma-4-12B-it | `compare_strict --english` | 0.636 | 0.672 | 1753 |
 | Gemma-4-12B-it | Average of `english`, `compare`, `compare_strict` | 0.655 | 0.726 | 3958 |
 | + GLM-5.3 | Average, then doubt | **0.746** | | + 385 |
