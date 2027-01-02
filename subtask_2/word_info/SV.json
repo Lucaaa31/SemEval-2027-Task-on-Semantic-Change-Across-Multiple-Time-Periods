@@ -1,0 +1,97 @@
+{
+  "kvinna": {
+    "model": "z-ai/glm-5.3:free",
+    "english": "General term for the female sex or all women in a country / community (often in the singular definite form, 'kvinnan')",
+    "meanings": [
+      "An adult female person (as opposed to a man, girl or child)",
+      "A man's wife, sweetheart or mistress",
+      "A female servant or housemaid (older usage)"
+    ]
+  },
+  "skär": {
+    "model": "z-ai/glm-5.3:free",
+    "english": "Clear, bright, sheer; pure, light and beautiful; shining white, fair-skinned",
+    "meanings": [
+      "pink (of a light red color)",
+      "sharp (of a blade or edge)",
+      "cutting, piercing (of wind or cold)",
+      "keen, acute (of the mind or senses)",
+      "skerry, a small rocky islet (noun)"
+    ]
+  },
+  "fröken": {
+    "model": "z-ai/glm-5.3:free",
+    "english": "A married or unmarried professional woman, especially in a school, shop, post office, or bank",
+    "meanings": [
+      "Title or form of address for an unmarried woman, equivalent to 'Miss'",
+      "Female teacher (in a school)",
+      "The word used by children to address their (female) teacher"
+    ]
+  },
+  "dumpa": {
+    "model": "z-ai/glm-5.3:free",
+    "english": "To let something fall; to place or lower something down",
+    "meanings": [
+      "To end a romantic relationship with someone",
+      "To sell something cheaply, often at a loss (e.g. dump goods on a market)",
+      "To drop or dismiss someone/something from a position, team, or arrangement",
+      "To post or publish something (e.g. a large amount of material) somewhere, such as online"
+    ]
+  },
+  "exportera": {
+    "model": "z-ai/glm-5.3:free",
+    "english": "To bring a product out of a country (to another country)",
+    "meanings": [
+      "(computing) to export data from a program or system to another format or application",
+      "(figuratively) to spread or transmit something (e.g. ideas, culture, problems) to other countries or places"
+    ]
+  },
+  "fru": {
+    "model": "z-ai/glm-5.3:free",
+    "english": "Spouse, wife (regardless of class)",
+    "meanings": [
+      "Title of address or reference for a married or adult woman, corresponding to 'Mrs.' or 'ma'am'",
+      "Mistress or lady of a household, the female head of a manor or estate",
+      "A high-ranking noblewoman, lady (historical)"
+    ]
+  },
+  "herre": {
+    "model": "z-ai/glm-5.3:free",
+    "english": "A male upper-class person with emphasis on privileges and higher social standing; a distinguished and powerful man, a highly placed person, potentate, magnate, aristocrat; a person of rank, gentleman of standing",
+    "meanings": [
+      "A male person (in contrast to a woman), used in sports and competitions to denote the men's class",
+      "A person who has power or control over someone or something; master, ruler (e.g. 'to be master of a situation')",
+      "A polite title of address for a man, equivalent to 'sir' or 'Mr' (e.g. 'herr Johansson')",
+      "The male head of a household in relation to servants; master (of servants)",
+      "An owner of an animal; master (of a dog, horse)",
+      "A polite form of address to an unknown man; sir"
+    ]
+  },
+  "förort": {
+    "model": "z-ai/glm-5.3:free",
+    "english": "An immigrant-dense urban district located outside the inner city; implicitly associated with the Million Programme",
+    "meanings": [
+      "A suburb or residential area on the outskirts of a city or town, without any connotation of immigrant density",
+      "An outlying settlement or town near a larger city, used especially in international contexts (e.g. a suburb of Damascus, Port-au-Prince or Vancouver)"
+    ]
+  },
+  "suga": {
+    "model": "z-ai/glm-5.3:free",
+    "english": "Draw in liquid or gas into the mouth by creating underpressure in the oral cavity or by forceful inhalation; alternatively, put some solid body in the mouth and, through strong underpressure, gradually dissolve and consume it",
+    "meanings": [
+      "to suck up, absorb (of a material, e.g. the ground absorbing water)",
+      "to drain, exhaust (figuratively: sap the energy or strength out of someone)",
+      "to eagerly absorb or take in (e.g. knowledge, impressions)",
+      "to be drawn in, be sucked in (of something being pulled into a black hole or vortex)"
+    ]
+  },
+  "motiv": {
+    "model": "z-ai/glm-5.3:free",
+    "english": "Subject for artistic representation in visual art and fiction",
+    "meanings": [
+      "reason or motive for an action or crime",
+      "recurring theme or subject (e.g. in music or literature)",
+      "decorative pattern or design"
+    ]
+  }
+}

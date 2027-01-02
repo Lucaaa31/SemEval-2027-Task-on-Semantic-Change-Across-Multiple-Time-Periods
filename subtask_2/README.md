@@ -45,48 +45,69 @@ The evaluator does not stop on errors: check the `errors` field of `evaluation_r
 
 ## Our system
 
-For each sentence, ask Qwen3-8B whether the target word has the meaning given in the definition.
-The score is the macro-F1 of each word, averaged over the words.
+Gemma-4-12B answers YES or NO for each sentence with three different prompts. We average the three answers, then GLM-5.3 looks for mistakes in every YES.
 
-| File | What it does |
+| Step | What it does | Output |
+|---|---|---|
+| `src/1_prepare.py` | GLM-5.3 translates each definition into English | `word_info/` |
+| `src/2_run.py` | Gemma gives the probability of YES, once per prompt | `runs/<name>/<prompt>/` |
+| `src/3_average.py` | Averages the three runs | `runs/<name>/average/` |
+| `src/4_doubt.py` | GLM-5.3 checks every YES and can turn it into NO | `runs/<name>/doubt/` |
+
+| Helper | What it does |
 |---|---|
-| `data.py` | Reads the sentences, definitions and labels |
-| `model.py` | Builds the question, loads the model, compares YES with NO |
-| `evaluate.py` | Computes the score and writes the submission ZIP |
-| `run.py` | Runs the steps above in order |
+| `src/main.py` | Runs the four steps in order |
+| `src/data.py` | Paths, sentences, definitions and labels |
+| `src/model.py` | Prompts, loading the model, comparing YES with NO |
+| `src/evaluate.py` | Score and submission ZIP |
+| `src/openrouter.py` | Requests to GLM-5.3, free models only |
+| `src/rescore.py` | Scores a finished run with another threshold |
+
+### Setup
+
+Steps 1 and 4 need `OPENROUTER_API_KEY=...` in `subtask_2/.env`. Step 2 needs a GPU with 12 GB of memory.
+
+```bash
+uv sync --extra gpu
+```
 
 ### Run
 
-From `subtask_2/`:
+From `subtask_2/`, all the steps:
 
 ```bash
-uv run python run.py --limit 50             # quick check
-uv run python run.py                        # official prompt
-uv run python run.py --prompt marked        # shows the target word
-uv run python run.py --prompt marked_year   # shows the target word and the year
+uv run --env-file .env python src/main.py --input <folder>
 ```
 
-Each run saves its probabilities, scores, running time and `submission.zip` in `runs/<name>/`.
+`<folder>` contains `SV/`, `EN/`, ... Without `--input` it uses `competition/`. The submission is `runs/<folder name>/doubt/submission.zip`.
+
+- If it stops, run the same command again: it skips what is done, and step 2 continues after the last finished language. To start over, or if the data changes, delete `runs/<folder name>/`.
+- Each step also runs alone: see `--help`. `src/2_run.py --limit 50` is a quick check.
+- Without GLM-5.3 in step 4, submit the average with a higher threshold:
+
+```bash
+uv run python src/3_average.py --input <folder> --runs <name>/english <name>/compare <name>/compare_strict --threshold 0.99 --name <name>/average_099
+```
 
 ### Results on the development data (Swedish, 10 words)
 
-| Model | Run | Score | Time |
-| --- |---|---|---|
-| - | Always 0 | 0.3613 | |
-| - | Always 1 | 0.2358 | |
-| - | Random | 0.4357 | |
-| Qwen3-8B | Official prompt | 0.5386 | 61.7 |
-| Qwen3-8B | Marked prompt | 0.5427 | 68.7 |
-| Qwen3-8B | Marked prompt with the year | 0.5402 | 73.7 |
-| Qwen3-14B | Marked prompt | 0.5942 | 142.8 |
-| Qwen3-14B | Marked prompt with the year | 0.5794 | 145.2 |
-| Gemma-4-12B-it | Marked prompt | 0.5936 | 133.0 |
+Held-out: the threshold is tuned on nine words and applied to the tenth.
 
-
-### Next steps
-
-Add one at a time, and keep it only if the score improves.
-
-1. Tune the threshold, leaving one word out each time, and use it on the test data
-2. Sense cards: let the model describe the meaning before it judges the sentences
-3. Judge 10 sentences together
+| Model | Run | Score at 0.5 | Held-out | Time (s) |
+|---|---|---|---|---|
+| - | Always 0 | 0.361 | | |
+| - | Always 1 | 0.236 | | |
+| - | Random | 0.436 | | |
+| Qwen3-8B | `official` | 0.539 | | 62 |
+| Qwen3-8B | `marked` | 0.543 | | 69 |
+| Qwen3-8B | `marked_year` | 0.540 | | 74 |
+| Qwen3-14B | `marked` | 0.594 | | 143 |
+| Qwen3-14B | `marked_year` | 0.579 | | 145 |
+| Qwen3-14B | `compare` | 0.496 | 0.547 | 1552 |
+| Gemma-4-12B-it | `marked` | 0.594 | 0.629 | 133 |
+| Gemma-4-12B-it | `english` | 0.622 | 0.674 | 119 |
+| Gemma-4-12B-it | `meanings` | 0.547 | 0.602 | 262 |
+| Gemma-4-12B-it | `compare` | 0.626 | 0.681 | 2058 |
+| Gemma-4-12B-it | `compare_strict` | 0.635 | 0.688 | 1781 |
+| Gemma-4-12B-it | Average of `english`, `compare`, `compare_strict` | 0.655 | 0.726 | 3958 |
+| + GLM-5.3 | Average, then doubt | **0.746** | | + 385 |

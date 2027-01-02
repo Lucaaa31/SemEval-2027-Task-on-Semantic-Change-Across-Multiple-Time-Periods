@@ -1,8 +1,7 @@
 import sys
 
-from data import load_labels, load_usages, read_jsonl
+from data import COMPETITION_DIR, PROJECT_DIR, load_labels, load_usages, read_jsonl
 from evaluate import score
-from run import COMPETITION_DIR, PROJECT_DIR
 
 name, threshold = sys.argv[1], float(sys.argv[2])
 language_dir = COMPETITION_DIR / "SV"

@@ -31,6 +31,28 @@ def marked_year_prompt(usage):
     )
 
 
+def english_prompt(usage):
+    return (
+        f'Does the meaning of "{usage.word}", marked with <target> in the sentence, '
+        "match the definition?\n\n"
+        f"Sentence: {usage.marked_sentence}\n"
+        f"Definition: {usage.english_definition}\n\n"
+        "Answer YES or NO."
+    )
+
+
+def meanings_prompt(usage):
+    meanings = "\n".join(f"- {meaning}" for meaning in usage.other_meanings)
+    return (
+        f'Does the meaning of "{usage.word}", marked with <target> in the sentence, '
+        "match the definition?\n\n"
+        f"Sentence: {usage.marked_sentence}\n"
+        f"Definition: {usage.definition}\n\n"
+        f'Other meanings of "{usage.word}":\n{meanings}\n\n'
+        "Answer YES if the definition fits the sentence, or NO if another meaning fits better."
+    )
+
+
 def compare_prompt(usage):
     return (
         f"Sentence: {usage.marked_sentence}\n"
@@ -38,6 +60,15 @@ def compare_prompt(usage):
         f'In one short English sentence, compare what "{usage.word}", marked with <target>, '
         "refers to in this sentence with every condition in the definition. "
         "Do not answer yes or no."
+    )
+
+def compare_strict_prompt(usage):
+    return (
+        f"Sentence: {usage.marked_sentence}\n"
+        f"Definition: {usage.definition}\n\n"
+        f'In one short English sentence, say what "{usage.word}", marked with <target>, means in this '
+        "sentence, and whether that is the sense in the definition or a different sense of the word. "
+        "Do not assume anything the sentence does not say. Do not answer yes or no."
     )
 
 
@@ -56,7 +87,10 @@ PROMPTS = {
     "official": official_prompt,
     "marked": marked_prompt,
     "marked_year": marked_year_prompt,
+    "english": english_prompt,
+    "meanings": meanings_prompt,
     "compare": compare_prompt,
+    "compare_strict": compare_strict_prompt
 }
 
 
@@ -120,7 +154,7 @@ def yes_probabilities(tokenizer, model, questions, batch_size):
 
 
 @torch.inference_mode()
-def write_notes(tokenizer, model, questions, batch_size):
+def write_notes(tokenizer, model, questions, batch_size, max_new_tokens=80):
     texts = [
         tokenizer.apply_chat_template(
             [{"role": "user", "content": question}],
@@ -137,7 +171,7 @@ def write_notes(tokenizer, model, questions, batch_size):
         inputs = tokenizer(
             batch, padding=True, add_special_tokens=False, return_tensors="pt"
         ).to(model.device)
-        outputs = model.generate(**inputs, max_new_tokens=80, do_sample=False)
+        outputs = model.generate(**inputs, max_new_tokens=max_new_tokens, do_sample=False)
         new_tokens = outputs[:, inputs["input_ids"].shape[1] :]
         token_count += (new_tokens != tokenizer.pad_token_id).sum().item()
         notes += tokenizer.batch_decode(new_tokens, skip_special_tokens=True)

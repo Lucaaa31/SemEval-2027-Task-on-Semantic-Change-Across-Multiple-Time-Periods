@@ -2,6 +2,11 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+COMPETITION_DIR = PROJECT_DIR.parent / "competition"
+WORD_INFO_DIR = PROJECT_DIR / "word_info"
+LANGUAGES = {"SV": "Swedish", "EN": "English", "IT": "Italian", "ES": "Spanish", "NL": "Dutch", "RU": "Russian"}
+
 
 @dataclass
 class Usage:
@@ -12,6 +17,8 @@ class Usage:
     end: int
     year: str
     definition: str
+    english_definition: str
+    other_meanings: list
 
     @property
     def marked_sentence(self):
@@ -34,7 +41,13 @@ def find_languages(input_dir):
     ]
 
 
+def load_word_info(language):
+    path = WORD_INFO_DIR / f"{language}.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
 def load_usages(language_dir):
+    info = load_word_info(Path(language_dir).name)
     definitions = {row["word"]: row["definition"] for row in read_jsonl(language_dir / "definitions.jsonl")}
     return [
         Usage(
@@ -45,6 +58,8 @@ def load_usages(language_dir):
             end=int(row["end"]),
             year=str(row.get("year") or row.get("period_label") or "unknown"),
             definition=definitions[row["word"]],
+            english_definition=info.get(row["word"], {}).get("english", ""),
+            other_meanings=info.get(row["word"], {}).get("meanings", []),
         )
         for row in read_jsonl(language_dir / "usages.jsonl")
     ]
